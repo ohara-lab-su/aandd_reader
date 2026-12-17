@@ -5,7 +5,6 @@ kengo.nakada@mat.shimane-u.ac.jp
 kengo.nakada@gmail.com
 """
 
-from __future__ import annotations
 
 import time
 from typing import Any, Optional

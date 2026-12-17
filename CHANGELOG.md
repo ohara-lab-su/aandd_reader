@@ -7,7 +7,16 @@
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Documentation-222222?logo=githubpages&logoColor=white)](https://ohara-lab-su.github.io/aandd_reader/en/)
 [![Ohara Lab](https://img.shields.io/badge/Ohara%20Lab-Home-4B5563?logo=homeassistant&logoColor=white)](https://ohara-lab-su.github.io/index.en.html)
 
-## v0.3.0
+## v0.2.18
+
+### gRPC client fixes
+
+- The synchronous client now inherits from `SyncGrpcClient`. The asynchronous
+  client leaves method wrapping to `AsyncGrpcClient`. Measurement logic on the
+  balance host is unchanged.
+- The old `SyncAanddReaderGrpcClient` accepted `config` but never passed it to
+  its parent. Its replacement, `AanddReaderGrpcClient`, gives `SERVER_IP` and
+  `GRPC_PORT` from `config` priority. Omit `config` to set the endpoint directly.
 
 ### Remote measurement and IDE completion
 
@@ -32,6 +41,24 @@
   and `server_port=config.FASTAPI_PORT`. See the
   [user guide](https://ohara-lab-su.github.io/aandd_reader/en/tutorials/intro.html)
   for migration examples.
+
+### Packaging and documentation
+
+- Added required dependencies on `device-proxy-factory>=0.0.2`,
+  `ese774-frame>=0.6.2`, and `grpc-frame>=0.6.3`. The declared Python minimum
+  remains 3.8.
+- Included `py.typed` and `.pyi` files in the package data and added type
+  information for connection checks and event subscriptions to both gRPC clients.
+- Server and client examples now create a `Config` instance from a YAML file
+  next to the script. The GitHub Pages build now generates the user guide and
+  API reference for both English and Japanese.
+- Updated annotations in the legacy ese774 generator and serial examples to
+  use `typing.List` and `typing.Optional` for evaluation on Python 3.8.
+
+## v0.2.17
+
+- This tag points to the same commit as v0.2.16. The files are identical,
+  including version `0.2.16` in `pyproject.toml`.
 
 ## v0.2.16
 

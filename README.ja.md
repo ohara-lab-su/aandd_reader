@@ -8,7 +8,7 @@
 [![Ohara Lab](https://img.shields.io/badge/Ohara%20Lab-Home-4B5563?logo=homeassistant&logoColor=white)](https://ohara-lab-su.github.io/)
 
 A&D FX-200i 電子天秤を Python から操作できます。シリアル直結のほか、
-v0.3.0 では共通の DeviceProxy Factory で遠隔計量の通信方式を選べます。
+v0.2.18 では共通の DeviceProxy Factory で遠隔計量の通信方式を選べます。
 旧モジュールを直接 import している場合は[変更履歴](CHANGELOG.ja.md)をご覧ください。
 
 ## info
@@ -59,7 +59,7 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 async def main():
     config = Config(Path(__file__).resolve().with_name("config_aandd2_server4.yaml"))
     logger = XLogger(log_level="info", logger_name=config.CLIENT_LOGGER_NAME)
-    # client = AsyncAanddReaderClient(config=Config, logger=logger)
+    # client = AsyncAanddReaderClient(config=config, logger=logger)
     client = DeviceProxy("AanddReader", config=config, logger=logger)
 
     ret = await client.meas()
@@ -70,19 +70,32 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-`aandd-reader` v0.3.0 は補完更新用の `install-pyi.py` を同梱し、
+`aandd-reader` v0.2.18 は補完更新用の `install-pyi.py` を同梱し、
 `device-proxy-factory>=0.0.2`、`ese774-frame>=0.6.2`、
 `grpc-frame>=0.6.3` を依存関係として導入します。
 
-IDE と同じ Python で、導入後に補完を一度更新します。
+### IDE の補完
+
+IDE と同じ Python で、次の**どちらか一方**を一度実行します。
+
+**インストールしたパッケージを使う場合**は、`aandd_reader` を import できる
+場所（リポジトリのルートなど）で実行します。
 
 ```sh
 python -m aandd_reader.install-pyi
 ```
 
-このコマンドは A&D 電子天秤の登録名に対応する型を更新し、他の機器の型を
-保持します。パッケージの導入時やプログラム起動時には自動実行されません。
-Factory を更新した場合や A&D の登録・公開 API が変わった場合に再実行します。
+**手元のソースを使う場合**は、リポジトリの `src/aandd_reader/` に移動し、
+そこにあるスクリプトを直接実行します。
+
+```sh
+python ./install-pyi.py
+```
+
+どちらの方法でも、A&D 電子天秤の登録名と別名に対応する型を更新し、
+他の機器の型は保持します。pip による導入時やプログラムの起動時には
+自動実行されません。Factory を更新した場合や A&D の登録・公開 API が
+変わった場合に再実行します。
 
 [guide]: https://ohara-lab-su.github.io/aandd_reader/ja/tutorials/intro.html
 

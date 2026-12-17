@@ -1,5 +1,4 @@
 """Sphinx configuration shared by independently built language trees."""
-from __future__ import annotations
 
 import os
 import sys
