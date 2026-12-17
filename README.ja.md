@@ -7,6 +7,9 @@
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Documentation-222222?logo=githubpages&logoColor=white)](https://ohara-lab-su.github.io/aandd_reader/ja/)
 [![Ohara Lab](https://img.shields.io/badge/Ohara%20Lab-Home-4B5563?logo=homeassistant&logoColor=white)](https://ohara-lab-su.github.io/)
 
+A&D FX-200i 電子天秤を Python から操作できます。シリアル直結のほか、
+v0.3.0 では共通の DeviceProxy Factory で遠隔計量の通信方式を選べます。
+旧モジュールを直接 import している場合は[変更履歴](CHANGELOG.ja.md)をご覧ください。
 
 ## info
 
@@ -20,69 +23,68 @@
     - windows-driver
     - https://www.ratocsystems.com/dlsoft/dlsoft_rs232c/dlsoft_232cusb/usb602f_win/
 
-## 使い方(デバイスサーバーの起動)
+## インストール
 
-```python
-from aandd_reader.config import Config
-from aandd_reader.aandd_reader import AanddReader
-from aandd_reader.server_fastapi.routers import AanddReaderRouter
-from aandd_reader.server_fastapi.spec_ctrl import aandd_reader_api_spec
-
-from ese774_frame.api_server import FastApiServer
-from x_logger.x_logger import XLogger
-
-
-if __name__ == "__main__":
-    Config.load_yaml("config_server.yaml")
-    logger = XLogger(
-        log_level="debug",
-        logger_name=Config.SERVER_LOGGER_NAME,
-        log_mode="rotate",
-        # log_mode="file",
-        log_name="c:/opt/log/aandd.log",
-    )
-    logger.info(f"log_mode = {logger.log_mode}")
-    logger.info(f"log_name = {logger.log_name}")
-    logger.info(f"PORT = {Config.PORT}")
-
-    server = FastApiServer(
-        device_cls=AanddReader,  # 制御クラス
-        router_cls=AanddReaderRouter,  # routerクラス
-        config=Config,
-        api_spec=aandd_reader_api_spec,
-        device_kwargs={"port": Config.PORT},  # 制御Classのコンストラクタ引数)
-        logger=logger,
-        logger_name=Config.SERVER_LOGGER_NAME,  # LOGGER_NAME
-        lifespan_msg_prefix="AANDD",
-    )
-    server.run(host=Config.SERVER_IP, port=Config.SERVER_PORT)
-
+```sh
+pip install aandd-reader
 ```
-## Client
+
+## DeviceProxy Factory
+
+遠隔計量は ese774（REST）と gRPC から選べます。接続先で稼働している
+サーバーに合わせて、サンプルの登録用 import と登録名を選びます。
+
+| 通信方式 | 登録用 import | 登録名 | 既定 |
+| --- | --- | --- | --- |
+| ese774 | `import aandd_reader.server_fastapi` | `AanddReader` | 非同期 |
+| gRPC | `import aandd_reader.server_grpc` | `AanddReaderGrpc` | 同期 |
+
+以下は ese774 で計量する例です。接続先の YAML をスクリプトと同じ場所に置きます。
+サーバーの起動と方式を切り替える例は [利用ガイド][guide] を参照してください。
 
 ```python
 import asyncio
 import logging
-
-# httpx のログを WARNING レベル以上にする（INFO を抑制）
-logging.getLogger("httpx").setLevel(logging.WARNING)
+from pathlib import Path
 
 from aandd_reader.config import Config
-from aandd_reader.server_fastapi.clients import AsyncAanddReaderClient
+# from aandd_reader.server_fastapi.clients import AsyncAanddReaderClient
+import aandd_reader.server_fastapi
+from device_proxy_factory import DeviceProxy
 from x_logger import XLogger
 
+logging.getLogger("httpx").setLevel(logging.WARNING)
+
+
 async def main():
-    Config.load_yaml("config_server.yaml")
-    
-    logger = XLogger(log_level="info", logger_name=Config.CLIENT_LOGGER_NAME)
-    client = AsyncAanddReaderClient(config=Config, logger=logger)
-    
+    config = Config(Path(__file__).resolve().with_name("config_aandd2_server4.yaml"))
+    logger = XLogger(log_level="info", logger_name=config.CLIENT_LOGGER_NAME)
+    # client = AsyncAanddReaderClient(config=Config, logger=logger)
+    client = DeviceProxy("AanddReader", config=config, logger=logger)
+
     ret = await client.meas()
     logger.info(ret)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     asyncio.run(main())
 ```
+
+`aandd-reader` v0.3.0 は補完更新用の `install-pyi.py` を同梱し、
+`device-proxy-factory>=0.0.2`、`ese774-frame>=0.6.2`、
+`grpc-frame>=0.6.3` を依存関係として導入します。
+
+IDE と同じ Python で、導入後に補完を一度更新します。
+
+```sh
+python -m aandd_reader.install-pyi
+```
+
+このコマンドは A&D 電子天秤の登録名に対応する型を更新し、他の機器の型を
+保持します。パッケージの導入時やプログラム起動時には自動実行されません。
+Factory を更新した場合や A&D の登録・公開 API が変わった場合に再実行します。
+
+[guide]: https://ohara-lab-su.github.io/aandd_reader/ja/tutorials/intro.html
 
 ## 作者
 - Kengo NAKADA

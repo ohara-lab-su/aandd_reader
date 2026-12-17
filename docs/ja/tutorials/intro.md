@@ -1,320 +1,122 @@
-[![en](https://img.shields.io/badge/lang-en-red.svg)](https://ohara-lab-su.github.io/aandd_reader/en/tutorials/intro.html) [![ja](https://img.shields.io/badge/lang-ja-yellow.svg)](https://ohara-lab-su.github.io/aandd_reader/ja/tutorials/intro.html)
-
 # チュートリアル
 
-このセクションでは AandD の電子天秤制御 aandd_reader の使い方を段階的に説明します。
+[![en](https://img.shields.io/badge/lang-en-red.svg)](https://ohara-lab-su.github.io/aandd_reader/en/tutorials/intro.html) [![ja](https://img.shields.io/badge/lang-ja-yellow.svg)](https://ohara-lab-su.github.io/aandd_reader/ja/tutorials/intro.html)
+[![GitHub](https://img.shields.io/badge/GitHub-ohara--lab--su%2Faandd_reader-181717?logo=github)](https://github.com/ohara-lab-su/aandd_reader/) [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Documentation-222222?logo=githubpages&logoColor=white)](https://ohara-lab-su.github.io/aandd_reader/ja/) [![Ohara Lab](https://img.shields.io/badge/Ohara%20Lab-Home-4B5563?logo=homeassistant&logoColor=white)](https://ohara-lab-su.github.io/)
 
-A or B のどちらかでお使いください
+A&D 電子天秤の計量は、シリアル直結、ese774（REST）、gRPC で行えます。
+遠隔で使う場合は、電子天秤を接続した装置 PC で対応するサーバーを起動します。
 
-## A. サーバーの起動 (ese774互換)
+## セットアップ
 
-- A(ese774) or B(gRPC) のどちらかでお使いください
- 
-```python
-#!/usr/bin/env python
-from pathlib import Path
+基本の導入は `pip install aandd-reader` です。
+`aandd-reader` v0.3.0 は補完更新用の `install-pyi.py` を同梱し、
+`device-proxy-factory>=0.0.2`、`ese774-frame>=0.6.2`、
+`grpc-frame>=0.6.3` を依存関係として導入します。
 
-from aandd_reader.config import Config
-from aandd_reader.aandd_reader import AanddReader
-from aandd_reader.server_fastapi.routers import AanddReaderRouter
-from aandd_reader.server_fastapi.spec_ctrl import aandd_reader_api_spec
+[リポジトリの examples][examples] にあるサーバー例と YAML を同じ場所に置きます。
+使用する YAML の `SERVER_IP` と `FASTAPI_PORT` または `GRPC_PORT` を確認します。
+シリアルポートも装置 PC に合わせます。ese774 サーバー例は YAML の
+`DEVICE_PORT` を使います。gRPC サーバー例はスクリプト内の `DEVICE_PORT`
+を使います。
 
-from ese774_frame.api_server import FastApiServer
-from x_logger.x_logger import XLogger
+| 方式 | サーバー例 | サンプルの設定 |
+| --- | --- | --- |
+| ese774 | `python examples/fastapi_server.py` | `config_aandd2_server4.yaml` |
+| gRPC | `python examples/grpc_server.py` | `config_aandd1_server1.yaml` |
 
+同じ天秤のシリアルポートを開くサーバーは一つ選んで起動します。
 
-if __name__ == "__main__":
-    HERE = Path(__file__).parent
+## DeviceProxy Factory
 
-    Config.load_yaml(HERE / "config_server1.yaml")
-    logger = XLogger(
-        log_level="debug",
-        logger_name=Config.SERVER_LOGGER_NAME,
-        log_mode="rotate",
-        # log_mode="file",
-        log_name="c:/opt/log/aandd.log",
-    )
-    logger.info(f"log_mode = {logger.log_mode}")
-    logger.info(f"log_name = {logger.log_name}")
-    logger.info(f"PORT = {Config.DEVICE_PORT}")
+`examples/fastapi_device_proxy.py` の `TRANSPORT` を `"ese774"` または
+`"grpc"` に設定します。スクリプトで読み込む既存 YAML を、起動したサーバーと
+同じ天秤の接続先に合わせます。どちらも `await client.meas()` で計量します。
 
-    server = FastApiServer(
-        device_cls=AanddReader,  # 制御クラス
-        router_cls=AanddReaderRouter,  # routerクラス
-        config=Config,
-        api_spec=aandd_reader_api_spec,
-        device_kwargs={
-            "port": Config.DEVICE_PORT
-        },  # COBOTTA制御Classのコンストラクタ引数)
-        logger=logger,
-        logger_name=Config.SERVER_LOGGER_NAME,  # LOGGER_NAME
-        lifespan_msg_prefix="AANDD",
-    )
-    server.run(host=Config.SERVER_IP, port=Config.FASTAPI_PORT)
+```sh
+python examples/fastapi_device_proxy.py
 ```
 
-## B. サーバーの起動 (Event駆動での利用の場合)
+| 方式 | 登録用 import | 登録名 | 同期・非同期の指定 |
+| --- | --- | --- | --- |
+| ese774 | `import aandd_reader.server_fastapi` | `AanddReader` | 非同期が既定。同期なら `async_mode=False` |
+| gRPC | `import aandd_reader.server_grpc` | `AanddReaderGrpc` | 同期が既定。非同期なら `async_mode=True` |
+
+`async_mode` はクライアントで結果を受け取る方法を指定します。同期の例は
+`examples/grpc_client_meas.py`、非同期の例は
+`examples/grpc_client_meas_async.py` と `examples/fastapi_client.py` にあります。
+ese774 の既存の別名 `aandd`、`AandDReader`、`aandd_reader` も使用できます。
+
+同期版に `config=` を渡すと `SERVER_PORT` を参照します。サンプル YAML は
+`FASTAPI_PORT` を使うため、`config=` を省略して次のように指定します。
+登録用 import、`config`、`logger` は準備済みとします。
 
 ```python
-#!/usr/bin/env python3
-from __future__ import annotations
+from device_proxy_factory import DeviceProxy
 
-import time
-from concurrent import futures
-from typing import Any, Optional
-
-import grpc
-from grpc import channel_ready_future
-
-from aandd_reader import Config
-from aandd_reader.server_grpc import aandd_reader_server
-
-from x_logger.x_logger import XLogger
-
-
-if __name__ == "__main__":
-    Config.load_yaml("config_server1.yaml")
-
-    # DEVICE_PORT = Config.DEVICE_PORT
-    GRPC_HOST = Config.SERVER_IP
-    GRPC_PORT = Config.GRPC_PORT
-    DEVICE_PORT = "COM4"
-    # GRPC_HOST = "10.170.10.38"
-    # GRPC_PORT = 50051
-    LOG_LEVEL = "INFO"
-
-    LOGGER = XLogger(
-        log_level=LOG_LEVEL,
-        logger_name="JoypadServer",
-    )
-
-    aandd_reader_server(
-        device_port=DEVICE_PORT,
-        grpc_host=GRPC_HOST,
-        grpc_port=GRPC_PORT,
-        logger=LOGGER,
-        log_level=LOG_LEVEL,
-    )
-
+client = DeviceProxy(
+    "AanddReader",
+    server_ip=config.SERVER_IP,
+    server_port=config.FASTAPI_PORT,
+    logger=logger,
+    async_mode=False,
+)
+logger.info(client.meas())
 ```
 
-## 基本的なクライアントの使い方(ese774)共通)
-```python
+### IDE の補完
 
-#!/usr/bin/env python
-import sys
-import time
-from aandd_reader import AanddReader
-from x_logger import XLogger
+対応版の導入後、IDE と同じ Python で一度実行します。
 
-
-if __name__ == "__main__":
-
-    log_mode = "file"
-    logger = XLogger(
-        log_level="info",
-        log_mode=log_mode,
-        log_name="aandd.log",
-        logger_name="aandd_reader",
-    )
-
-    # COMポートを選ぶ
-    # aandd_reader = AanddReader(port="COM4", logger=logger)
-    aandd_reader = AanddReader(port="COM3", logger=logger)
-
-    # Reset
-    aandd_reader.reset()
-    time.sleep(0.5)
-    
-    # 測定
-    ret = aandd_reader.meas()
-    if ret is False:
-        logger.error("Error measuring.")
-        logger.error(ret)
-        sys.exit(1)
-        
-    logger.info(ret)
-
+```sh
+python -m aandd_reader.install-pyi
 ```
 
-## 基本的なクライアントの使い方(gRPC) sync版
+このコマンドは A&D の登録名と別名の型を更新し、他の機器の型を保持します。
+パッケージ導入時やクライアント起動時には自動実行されません。
+Factory を更新した場合や、A&D の登録・公開 API が変わった場合に再実行します。
 
-実質的には使い方が同じ(呼び出すクラス名が一つだけ異なる)
+IDE で、`DeviceProxy("AanddReader")` が `AsyncAanddReaderClient`、
+`async_mode=False` を指定すると `SyncAanddReaderClient` になることを確認できます。
+`DeviceProxy("AanddReaderGrpc")` の既定は `AanddReaderGrpcClient` で、
+`async_mode=True` では `AsyncAanddReaderGrpcClient` になります。
+`install-pyi` が見つからない場合は同梱されている `aandd-reader` の版を、
+`update_device_stub` が見つからない場合は Factory の版を、IDE が使う Python で
+`python -m pip show aandd-reader device-proxy-factory` により確認してください。
+機器操作は [API リファレンス](../api/modules.rst) を参照してください。
 
-```python
-#!/usr/bin/env python
-from __future__ import annotations
+## v0.3.0 への移行
 
-import time
-import logging
-from pathlib import Path
+以下の旧モジュールを直接 import している場合は、表の公開入口に切り替えます。
+すでに公開入口から同じクラスや関数を import している場合は変更不要です。
 
-# meas_grpc.py
+| 旧モジュール名 | 公開入口 | import するクラス・関数 |
+| --- | --- | --- |
+| `aandd_reader_grpc_client` | `aandd_reader.server_grpc` | `AanddReaderGrpcClient` |
+| `async_aandd_reader_grpc_client` | `aandd_reader.server_grpc` | `AsyncAanddReaderGrpcClient` |
+| `aandd_reader_grpc_server` | `aandd_reader.server_grpc` | `aandd_reader_server` |
+| `async_aandd_reader_client` | `aandd_reader.server_fastapi` | `AsyncAanddReaderClient` |
+| `sync_aandd_reader_client` | `aandd_reader.server_fastapi` | `SyncAanddReaderClient` |
+| `aandd_reader_router` | `aandd_reader.server_fastapi` | `AanddReaderRouter` |
 
-from aandd_reader import Config
-from aandd_reader.server_grpc import AanddReaderGrpcClient
-from x_logger import XLogger
+旧 `SyncAanddReaderGrpcClient` は削除されました。同期版の直接生成には
+`AanddReaderGrpcClient` を使います。`config` を渡すと `SERVER_IP` と
+`GRPC_PORT` が優先されるため、接続先を直接指定するときは `config` を省略します。
 
-# logging.basicConfig(level="INFO")
-# logger = logging.getLogger("aandd_meas_grpc")
+## 重量イベントの購読
 
+`examples/grpc_client_stream_event.py` は、重量しきい値をグラム単位で指定し、
+測定ストリームを開始して、条件を満たしたイベントを一件受信します。
+受信後は `stream_stop()` を呼び、装置側の測定ストリームを停止します。
+イベント購読には gRPC を使います。ese774 は `spec_ctrl.py` で定義された
+計量、状態・単位・製造番号の取得、ゼロリセット、測定モードの取得・設定を公開します。
 
-def main() -> None:
-    HERE = Path(__file__).parent
-    Config.load_yaml(HERE / "config_server1.yaml")
+## シリアル直結
 
-    log_level = "info"
+装置 PC から直接操作する例は [try/meas.py][direct] にあります。
+`AanddReader(port=..., logger=...)` で天秤を開き、`meas()` で計量します。
 
-    logger = XLogger(
-        log_level=log_level,
-        logger_name=Config.CLIENT_LOGGER_NAME,
-    )
+[examples]: https://github.com/ohara-lab-su/aandd_reader/tree/main/examples
+[direct]: https://github.com/ohara-lab-su/aandd_reader/blob/main/try/meas.py
 
-    client = AanddReaderGrpcClient(
-        config=Config,
-        # server_ip="10.170.10.38",
-        # server_port=50051,  # gRPC
-        # timeout_sec=0.5,  # 入力しなければ、None がデフォでNonだと 0.5 になる
-        logger=logger,
-        log_level=log_level,
-    )
-
-    # client.reset()
-    # time.sleep(0.5)
-
-    ret = client.meas()
-    print(ret)
-
-    client.close()
-
-
-if __name__ == "__main__":
-    main()
-```
-
-## 基本的なクライアントの使い方(gRPC) async版
-
-ese774版と使い方が同じ(呼び出すクラス名が一つだけ異なる)
-
-```python
-#!/usr/bin/env python
-from __future__ import annotations
-import asyncio
-
-import time
-import logging
-from pathlib import Path
-
-# meas_grpc.py
-
-from aandd_reader import Config
-
-# from aandd_reader.server_grpc import AanddReaderGrpcClient
-from aandd_reader.server_grpc import AsyncAanddReaderGrpcClient
-from x_logger import XLogger
-
-# logging.basicConfig(level="INFO")
-# logger = logging.getLogger("aandd_meas_grpc")
-
-
-async def main() -> None:
-    HERE = Path(__file__).parent
-    Config.load_yaml(HERE / "config_server1.yaml")
-
-    log_level = "info"
-
-    logger = XLogger(
-        log_level=log_level,
-        logger_name=Config.CLIENT_LOGGER_NAME,
-    )
-
-    client = AsyncAanddReaderGrpcClient(
-        config=Config,
-        # server_ip="10.170.10.38",
-        # server_port=50051,  # gRPC
-        # timeout_sec=0.5,  # 入力しなければ、None がデフォでNonだと 0.5 になる
-        logger=logger,
-        log_level=log_level,
-    )
-
-    # client.reset()
-    # time.sleep(0.5)
-
-    ret = await client.meas()
-    print(ret)
-
-    client.close()
-
-
-if __name__ == "__main__":
-    asyncio.run(main())
-```
-
-
-## イベント起動
-
-```python
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
-from __future__ import annotations
-
-import time
-from typing import Any
-
-from aandd_reader import Config
-from aandd_reader.server_grpc import AanddReaderGrpcClient
-from x_logger import XLogger
-
-
-def on_weight_event(payload: Any) -> None:
-    print("=== EVENT RECEIVED ===")
-    print(payload)
-    print("=======================")
-
-
-def main() -> None:
-    Config.load_yaml("config_server1.yaml")
-
-    log_level = "info"
-
-    logger = XLogger(
-        log_level=log_level,
-        logger_name="aandd_reader",
-    )
-
-    client = AanddReaderGrpcClient(
-        config=Config,
-        logger=logger,
-        log_level=log_level,
-    )
-
-    # --- Event 測定の準備（順番はクライアント内部に閉じ込める） ---
-    client.prepare_event_measurement(
-        topic="weight_threshold",
-        threshold_g=10.0,  # 閾値g
-        above=True,
-        once=True,
-        # trigger_mode="mean",
-        trigger_mode="raw",
-        # trigger_window=3,
-        # trigger_min_samples=3,
-    )
-
-    # --- 1イベント待つ ---
-    event = client.wait_event()
-    on_weight_event(event)
-
-    # --- 後始末 ---
-    client.stream_stop()
-    time.sleep(0.1)
-
-
-if __name__ == "__main__":
-    main()
-
-```
-
----
 ## 作者
 - Kengo NAKADA

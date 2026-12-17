@@ -1,9 +1,7 @@
-# async_grpc_client.py
 from __future__ import annotations
 
-# import asyncio
-# import functools
-from typing import Any, Optional, Callable
+from typing import Any, Optional
+
 from grpc_frame.grpc_client import AsyncGrpcClient
 
 
@@ -42,7 +40,6 @@ class AsyncAanddReaderGrpcClient(AsyncGrpcClient):
             logger=logger,
             log_level=log_level,
         )
-        self._wrap_async_methods()
 
         # for gRPC Event
         self._event_topic: Optional[str] = None

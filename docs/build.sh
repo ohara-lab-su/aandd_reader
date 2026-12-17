@@ -22,7 +22,8 @@ for lang in en ja; do
     mkdir -p "$STAGE_DIR/$lang"
     cp -R "$DOCS_DIR/$lang/." "$STAGE_DIR/$lang/"
     mkdir -p "$STAGE_DIR/$lang/api"
-    sphinx-apidoc --force --module-first -o "$STAGE_DIR/$lang/api" "$SRC_DIR"
+    sphinx-apidoc --force --module-first -o "$STAGE_DIR/$lang/api" "$SRC_DIR" \
+        "$SRC_DIR/install-pyi.py"
     if [[ ! -f "$STAGE_DIR/$lang/api/modules.rst" ]]; then
         echo "ERROR: API toctree missing ($lang)" >&2
         exit 1
