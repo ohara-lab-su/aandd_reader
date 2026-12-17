@@ -222,6 +222,7 @@ from aandd_reader.server_fastapi.clients.sync_client import (
 from aandd_reader.server_fastapi.routers.router import AanddReaderRouter
 from aandd_reader.server_fastapi.spec_ctrl import aandd_reader_api_spec
 
+from ese774_frame import DeviceProxy
 from ese774_frame.clients import register_device_proxy
 
 
@@ -246,6 +247,7 @@ __all__ = [
     "SyncAanddReaderClient",
     "AanddReaderRouter",
     "aandd_reader_api_spec",
+    "DeviceProxy",
 ]
 '''.format(
         device_proxy_name=DEVICE_PROXY_NAME,
@@ -264,6 +266,8 @@ def _write_device_proxy_init_pyi(filename):
     ここに書かない公開名は型検査・補完上は存在しない扱いになる。
     """
     text = '''from typing import Any, List
+
+from ese774_frame import DeviceProxy as DeviceProxy
 
 from aandd_reader.server_fastapi.clients.async_client import (
     AsyncAanddReaderClient,

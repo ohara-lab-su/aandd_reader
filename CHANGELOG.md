@@ -1,18 +1,46 @@
 # CHANGELOG
 
-## Unreleased
+[![en](https://img.shields.io/badge/lang-en-red.svg)](https://github.com/ohara-lab-su/aandd_reader/blob/main/CHANGELOG.md)
+[![ja](https://img.shields.io/badge/lang-ja-yellow.svg)](https://github.com/ohara-lab-su/aandd_reader/blob/main/CHANGELOG.ja.md)
 
-- Added support for the shared DeviceProxy Factory. The same program can select
-  `AanddReader` for ese774 or `AanddReaderGrpc` for gRPC.
-- Kept the existing ese774 device name and aliases, and fixed the synchronous
-  client to use `FASTAPI_PORT` from the YAML configuration.
-- Migrated remote measurement and weight event examples to Factory and added
-  `python -m aandd_reader.install-pyi` to update IDE completion.
-- Standardized the gRPC client module names as `sync_client` and
-  `async_client`. Class imports from the package entry points still work.
-  Rerun `python -m aandd_reader.install-pyi` after updating.
-- Renamed the gRPC server module to `server_grpc/server.py`. Import the server
-  startup function from `aandd_reader.server_grpc`.
+[![GitHub](https://img.shields.io/badge/GitHub-ohara--lab--su%2Faandd_reader-181717?logo=github)](https://github.com/ohara-lab-su/aandd_reader/)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Documentation-222222?logo=githubpages&logoColor=white)](https://ohara-lab-su.github.io/aandd_reader/en/)
+[![Ohara Lab](https://img.shields.io/badge/Ohara%20Lab-Home-4B5563?logo=homeassistant&logoColor=white)](https://ohara-lab-su.github.io/index.en.html)
+
+## v0.3.0
+
+### Remote measurement and IDE completion
+
+- Use `device_proxy_factory.DeviceProxy` for both ese774 (REST) and gRPC.
+  `AanddReader` defaults to asynchronous calls and `AanddReaderGrpc` to
+  synchronous calls. Set `TRANSPORT` in `examples/fastapi_device_proxy.py` to
+  use `await client.meas()` with either transport. Weight events require gRPC.
+- The `DeviceProxy` import from `aandd_reader.server_fastapi` and the aliases
+  `aandd`, `AandDReader`, and `aandd_reader` remain available.
+- The package includes type stubs and a completion update script. After
+  upgrading, run `python -m aandd_reader.install-pyi` once with the Python
+  interpreter used by your IDE.
+
+### Migrating existing programs
+
+- Replace direct imports from the old modules with imports from
+  `aandd_reader.server_grpc` for gRPC and `aandd_reader.server_fastapi` for
+  ese774. Use `AanddReaderGrpcClient` in place of the removed
+  `SyncAanddReaderGrpcClient`.
+- The synchronous ese774 client still reads `SERVER_PORT` when given `config=`.
+  With the example YAML, omit `config=` and pass `server_ip=config.SERVER_IP`
+  and `server_port=config.FASTAPI_PORT`. See the
+  [user guide](https://ohara-lab-su.github.io/aandd_reader/en/tutorials/intro.html)
+  for migration examples.
+
+## v0.2.16
+
+- Added an English README and language links.
+
+## v0.2.15
+
+- Changed the distribution name from `aand_reader` to `aandd-reader`.
+  The Python import name remains `aandd_reader`.
 
 ## 2026.10.09 v0.2.14, nakada
 

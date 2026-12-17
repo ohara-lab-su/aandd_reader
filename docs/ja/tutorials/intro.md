@@ -8,11 +8,10 @@ A&D 電子天秤の計量は、シリアル直結、ese774（REST）、gRPC で�
 
 ## セットアップ
 
-基本の導入は `pip install aandd-reader` です。Factory に対応した版は、
+基本の導入は `pip install aandd-reader` です。
+`aandd-reader` v0.3.0 は補完更新用の `install-pyi.py` を同梱し、
 `device-proxy-factory>=0.0.2`、`ese774-frame>=0.6.2`、
-`grpc-frame>=0.6.3` を依存関係として導入します。今回の作業ツリーには
-対応コードが含まれています。Factory 0.0.2 と A&D 側の対応版の公開配布は
-未確認です。[Factory の公開配布一覧][factory]
+`grpc-frame>=0.6.3` を依存関係として導入します。
 
 [リポジトリの examples][examples] にあるサーバー例と YAML を同じ場所に置きます。
 使用する YAML の `SERVER_IP` と `FASTAPI_PORT` または `GRPC_PORT` を確認します。
@@ -47,6 +46,23 @@ python examples/fastapi_device_proxy.py
 `examples/grpc_client_meas_async.py` と `examples/fastapi_client.py` にあります。
 ese774 の既存の別名 `aandd`、`AandDReader`、`aandd_reader` も使用できます。
 
+同期版に `config=` を渡すと `SERVER_PORT` を参照します。サンプル YAML は
+`FASTAPI_PORT` を使うため、`config=` を省略して次のように指定します。
+登録用 import、`config`、`logger` は準備済みとします。
+
+```python
+from device_proxy_factory import DeviceProxy
+
+client = DeviceProxy(
+    "AanddReader",
+    server_ip=config.SERVER_IP,
+    server_port=config.FASTAPI_PORT,
+    logger=logger,
+    async_mode=False,
+)
+logger.info(client.meas())
+```
+
 ### IDE の補完
 
 対応版の導入後、IDE と同じ Python で一度実行します。
@@ -68,6 +84,24 @@ IDE で、`DeviceProxy("AanddReader")` が `AsyncAanddReaderClient`、
 `python -m pip show aandd-reader device-proxy-factory` により確認してください。
 機器操作は [API リファレンス](../api/modules.rst) を参照してください。
 
+## v0.3.0 への移行
+
+以下の旧モジュールを直接 import している場合は、表の公開入口に切り替えます。
+すでに公開入口から同じクラスや関数を import している場合は変更不要です。
+
+| 旧モジュール名 | 公開入口 | import するクラス・関数 |
+| --- | --- | --- |
+| `aandd_reader_grpc_client` | `aandd_reader.server_grpc` | `AanddReaderGrpcClient` |
+| `async_aandd_reader_grpc_client` | `aandd_reader.server_grpc` | `AsyncAanddReaderGrpcClient` |
+| `aandd_reader_grpc_server` | `aandd_reader.server_grpc` | `aandd_reader_server` |
+| `async_aandd_reader_client` | `aandd_reader.server_fastapi` | `AsyncAanddReaderClient` |
+| `sync_aandd_reader_client` | `aandd_reader.server_fastapi` | `SyncAanddReaderClient` |
+| `aandd_reader_router` | `aandd_reader.server_fastapi` | `AanddReaderRouter` |
+
+旧 `SyncAanddReaderGrpcClient` は削除されました。同期版の直接生成には
+`AanddReaderGrpcClient` を使います。`config` を渡すと `SERVER_IP` と
+`GRPC_PORT` が優先されるため、接続先を直接指定するときは `config` を省略します。
+
 ## 重量イベントの購読
 
 `examples/grpc_client_stream_event.py` は、重量しきい値をグラム単位で指定し、
@@ -83,7 +117,6 @@ IDE で、`DeviceProxy("AanddReader")` が `AsyncAanddReaderClient`、
 
 [examples]: https://github.com/ohara-lab-su/aandd_reader/tree/main/examples
 [direct]: https://github.com/ohara-lab-su/aandd_reader/blob/main/try/meas.py
-[factory]: https://pypi.org/simple/device-proxy-factory/
 
 ## 作者
 - Kengo NAKADA

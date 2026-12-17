@@ -14,6 +14,7 @@ from aandd_reader.server_fastapi.clients.sync_client import (
 from aandd_reader.server_fastapi.routers.router import AanddReaderRouter
 from aandd_reader.server_fastapi.spec_ctrl import aandd_reader_api_spec
 
+from ese774_frame import DeviceProxy
 from ese774_frame.clients import register_device_proxy
 
 
@@ -42,4 +43,5 @@ __all__ = [
     "SyncAanddReaderClient",
     "AanddReaderRouter",
     "aandd_reader_api_spec",
+    "DeviceProxy",
 ]

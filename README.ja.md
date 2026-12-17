@@ -7,6 +7,9 @@
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Documentation-222222?logo=githubpages&logoColor=white)](https://ohara-lab-su.github.io/aandd_reader/ja/)
 [![Ohara Lab](https://img.shields.io/badge/Ohara%20Lab-Home-4B5563?logo=homeassistant&logoColor=white)](https://ohara-lab-su.github.io/)
 
+A&D FX-200i 電子天秤を Python から操作できます。シリアル直結のほか、
+v0.3.0 では共通の DeviceProxy Factory で遠隔計量の通信方式を選べます。
+旧モジュールを直接 import している場合は[変更履歴](CHANGELOG.ja.md)をご覧ください。
 
 ## info
 
@@ -67,10 +70,9 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-Factory 対応は今回の作業ツリーに含まれ、PyPI 配布版への反映は未確認です。
-対応版の導入時は `device-proxy-factory>=0.0.2` と両通信フレームが
-依存として導入されます。現在の公開インデックスで確認できた Factory は
-0.0.1 までです。[Factory の公開配布一覧][factory]
+`aandd-reader` v0.3.0 は補完更新用の `install-pyi.py` を同梱し、
+`device-proxy-factory>=0.0.2`、`ese774-frame>=0.6.2`、
+`grpc-frame>=0.6.3` を依存関係として導入します。
 
 IDE と同じ Python で、導入後に補完を一度更新します。
 
@@ -83,7 +85,6 @@ python -m aandd_reader.install-pyi
 Factory を更新した場合や A&D の登録・公開 API が変わった場合に再実行します。
 
 [guide]: https://ohara-lab-su.github.io/aandd_reader/ja/tutorials/intro.html
-[factory]: https://pypi.org/simple/device-proxy-factory/
 
 ## 作者
 - Kengo NAKADA

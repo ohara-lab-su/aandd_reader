@@ -1,5 +1,7 @@
 from typing import Any, List
 
+from ese774_frame import DeviceProxy as DeviceProxy
+
 from aandd_reader.server_fastapi.clients.async_client import (
     AsyncAanddReaderClient,
 )

@@ -1,18 +1,44 @@
 # CHANGELOG
 
-## 未リリース
+[![en](https://img.shields.io/badge/lang-en-red.svg)](https://github.com/ohara-lab-su/aandd_reader/blob/main/CHANGELOG.md)
+[![ja](https://img.shields.io/badge/lang-ja-yellow.svg)](https://github.com/ohara-lab-su/aandd_reader/blob/main/CHANGELOG.ja.md)
 
-- 共通 DeviceProxy Factory への対応を追加。ese774 の `AanddReader` と
-  gRPC の `AanddReaderGrpc` を、同じプログラムから選択できます。
-- 既存の ese774 登録名・別名を維持し、同期クライアントが YAML の
-  `FASTAPI_PORT` を使うように修正しました。
-- 計量と重量イベントの遠隔サンプルを Factory 経由に移行し、
-  `python -m aandd_reader.install-pyi` による IDE 補完更新を追加しました。
-- gRPC のクライアントモジュール名を `sync_client` と
-  `async_client` に統一しました。パッケージ入口からのクラスの import は従来どおりです。
-  更新後は `python -m aandd_reader.install-pyi` を再実行してください。
-- gRPC のサーバーモジュールを `server_grpc/server.py` に改名しました。
-  `aandd_reader.server_grpc` から起動関数を import できます。
+[![GitHub](https://img.shields.io/badge/GitHub-ohara--lab--su%2Faandd_reader-181717?logo=github)](https://github.com/ohara-lab-su/aandd_reader/)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Documentation-222222?logo=githubpages&logoColor=white)](https://ohara-lab-su.github.io/aandd_reader/ja/)
+[![Ohara Lab](https://img.shields.io/badge/Ohara%20Lab-Home-4B5563?logo=homeassistant&logoColor=white)](https://ohara-lab-su.github.io/)
+
+## v0.3.0
+
+### 遠隔計量と型補完
+
+- 共通の `device_proxy_factory.DeviceProxy` で ese774（REST）と gRPC を選べます。
+  `AanddReader` は非同期、`AanddReaderGrpc` は同期が既定です。
+  `examples/fastapi_device_proxy.py` では `TRANSPORT` で方式を切り替え、
+  どちらでも `await client.meas()` を使えます。重量イベントの購読は gRPC 専用です。
+- `aandd_reader.server_fastapi` からの `DeviceProxy` の import と
+  別名 `aandd`、`AandDReader`、`aandd_reader` を維持しました。
+- 型宣言と補完更新用のスクリプトを同梱しました。更新後は IDE と同じ Python で
+  `python -m aandd_reader.install-pyi` を一度実行してください。
+
+### 既存プログラムの移行
+
+- 旧モジュールを直接 import している場合は、gRPC では
+  `aandd_reader.server_grpc`、ese774 では `aandd_reader.server_fastapi` から
+  クラスや関数を import してください。削除された `SyncAanddReaderGrpcClient` の
+  代わりに `AanddReaderGrpcClient` を使います。
+- ese774 同期版の `config=` は従来どおり `SERVER_PORT` を参照します。
+  サンプル YAML では `server_ip=config.SERVER_IP` と
+  `server_port=config.FASTAPI_PORT` を渡し、`config=` は省略してください。
+  [利用ガイド](https://ohara-lab-su.github.io/aandd_reader/ja/tutorials/intro.html)に移行例があります。
+
+## v0.2.16
+
+- 英語版 README と日英の切り替えリンクを追加しました。
+
+## v0.2.15
+
+- 配布名を `aand_reader` から `aandd-reader` に変更しました。
+  Python の import 名は `aandd_reader` です。
 
 ## 2026.10.09 v0.2.14, nakada
 
@@ -28,7 +54,7 @@
 - DeviceProxy 登録コードを make.py から生成する方式へ変更
 - pyi 生成処理を見直し、既存の補正・コード挿入機能を維持したまま DeviceProxy 対応を追加
 - フレームとの分離性を維持した生成構造へ整理
- 
+
 ## 2026.05.13 v0.2.12, nakada (test DeviceProxy)
 
 **ese774_frame v0.4.20** 以降がマスト
@@ -95,7 +121,7 @@ server.py
 - server/start (example側) script のバグ修正
 - client 側に追加している trigger モードなどの機能を
 prepared に反映してたものを　example についか
- 
+
 ## 2026.02.04 v0.2.2, nakada
 
 若干のバグ修正/トリガー機能(閾値判定)の拡張（使うのに利便性を伴った改修）
@@ -145,7 +171,7 @@ bugfix
 - 基本利用: テストOK
 - event は gRPC を用いて再度実装やり直し中
 
- 
+
 ## 2026.02.04 v0.0.6, nakada (stream未テスト, pyi はテスト済み)
 
 - `.pyi` が実装ファイルを隠す仕様により、
@@ -171,11 +197,11 @@ alpha版(正式に使える形になってない)
 ## 2025.10.16 v0.0.3, nakada
 
 - added sphinx module (project.toml)
- 
+
 ## 2025.09.1 v0.0.2, nakada
 
 - fix toml
- 
+
 ## 2025.07.29 v0.0.1, nakada
 
 namespace 調整
@@ -183,4 +209,3 @@ namespace 調整
 ## 2025.07.29 v0.0.0, nakada
 
 - 暫定リリース(FastAPI / local)
-

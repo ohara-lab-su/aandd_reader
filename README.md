@@ -7,6 +7,10 @@
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Documentation-222222?logo=githubpages&logoColor=white)](https://ohara-lab-su.github.io/aandd_reader/en/)
 [![Ohara Lab](https://img.shields.io/badge/Ohara%20Lab-Home-4B5563?logo=homeassistant&logoColor=white)](https://ohara-lab-su.github.io/index.en.html)
 
+Control an A&D FX-200i balance from Python over a serial connection or use
+the shared DeviceProxy Factory in v0.3.0 for remote measurements. If you import
+individual modules directly, see the [changelog](CHANGELOG.md).
+
 ## Information
 
 - FX-200i balance
@@ -67,11 +71,9 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-The current working tree includes Factory support. Its availability in a
-published `aandd-reader` release is unverified. An installation of this code
-includes both transport frameworks and `device-proxy-factory>=0.0.2` as
-dependencies. The public index currently lists Factory releases through 0.0.1.
-[Factory release files][factory]
+`aandd-reader` v0.3.0 includes `install-pyi.py` for IDE completion and installs
+`device-proxy-factory>=0.0.2`, `ese774-frame>=0.6.2`, and `grpc-frame>=0.6.3`
+as dependencies.
 
 After installing a compatible release, use the same Python as your IDE to
 update completion once.
@@ -85,7 +87,6 @@ Installation and application startup do not run it automatically. Run it again
 after updating Factory or changing A&D registrations or the public API.
 
 [guide]: https://ohara-lab-su.github.io/aandd_reader/en/tutorials/intro.html
-[factory]: https://pypi.org/simple/device-proxy-factory/
 
 ## Author
 - Kengo NAKADA

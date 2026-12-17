@@ -5,9 +5,9 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "aandd-reader"
 
-version = "0.2.17"
+version = "0.3.0"
 
-description = "Python control package for A&D FX-series electronic balances, providing serial measurement and REST device-server access."
+description = "Python interface for A&D FX-series balances with direct serial measurement and remote access via DeviceProxy Factory over ese774 (REST) or gRPC."
 authors = [
   { name="Kengo NAKADA", email="kengo.nakada@email.com" }
 ]

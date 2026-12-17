@@ -9,11 +9,10 @@ the balance.
 
 ## Setup
 
-The basic installation command is `pip install aandd-reader`. A release with
-Factory support installs `device-proxy-factory>=0.0.2`, `ese774-frame>=0.6.2`,
-and `grpc-frame>=0.6.3` as dependencies. The current working tree includes
-the integration. Public distribution of Factory 0.0.2 and of an A&D release
-that includes this integration is unverified. [Factory release files][factory]
+Install the package with `pip install aandd-reader`.
+`aandd-reader` v0.3.0 includes `install-pyi.py` for IDE completion and installs
+`device-proxy-factory>=0.0.2`, `ese774-frame>=0.6.2`, and `grpc-frame>=0.6.3`
+as dependencies.
 
 Keep the server scripts and their YAML files together in the [examples
 directory][examples]. Check `SERVER_IP` and the matching `FASTAPI_PORT` or
@@ -50,6 +49,24 @@ python examples/fastapi_device_proxy.py
 asynchronous examples. The existing ese774 aliases `aandd`, `AandDReader`, and
 `aandd_reader` are also available.
 
+The synchronous ese774 client reads `SERVER_PORT` when given `config=`.
+The example YAML uses `FASTAPI_PORT`, so omit `config=` and pass the address
+and port directly. This example assumes the registration import, `config`,
+and `logger` are ready.
+
+```python
+from device_proxy_factory import DeviceProxy
+
+client = DeviceProxy(
+    "AanddReader",
+    server_ip=config.SERVER_IP,
+    server_port=config.FASTAPI_PORT,
+    logger=logger,
+    async_mode=False,
+)
+logger.info(client.meas())
+```
+
 ### IDE completion
 
 After installing a compatible release, run this once with the same Python
@@ -73,6 +90,24 @@ missing, use `python -m pip show aandd-reader device-proxy-factory` with the
 IDE's interpreter to check the installed versions. See the
 [API reference](../api/modules.rst) for device operations.
 
+## Upgrading to v0.3.0
+
+Replace direct imports from the old modules with the public imports below.
+Programs already importing these names from the public packages need no changes.
+
+| Old module | Public package | Class or function to import |
+| --- | --- | --- |
+| `aandd_reader_grpc_client` | `aandd_reader.server_grpc` | `AanddReaderGrpcClient` |
+| `async_aandd_reader_grpc_client` | `aandd_reader.server_grpc` | `AsyncAanddReaderGrpcClient` |
+| `aandd_reader_grpc_server` | `aandd_reader.server_grpc` | `aandd_reader_server` |
+| `async_aandd_reader_client` | `aandd_reader.server_fastapi` | `AsyncAanddReaderClient` |
+| `sync_aandd_reader_client` | `aandd_reader.server_fastapi` | `SyncAanddReaderClient` |
+| `aandd_reader_router` | `aandd_reader.server_fastapi` | `AanddReaderRouter` |
+
+Use `AanddReaderGrpcClient` for direct synchronous calls in place of the
+removed `SyncAanddReaderGrpcClient`. Passing `config` gives its `SERVER_IP` and
+`GRPC_PORT` priority. Omit `config` to specify the address and port directly.
+
 ## Weight event subscriptions
 
 `examples/grpc_client_stream_event.py` sets a weight threshold in grams,
@@ -90,7 +125,6 @@ to measure.
 
 [examples]: https://github.com/ohara-lab-su/aandd_reader/tree/main/examples
 [direct]: https://github.com/ohara-lab-su/aandd_reader/blob/main/try/meas.py
-[factory]: https://pypi.org/simple/device-proxy-factory/
 
 ## Author
 - Kengo NAKADA
