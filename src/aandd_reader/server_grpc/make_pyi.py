@@ -6,6 +6,9 @@ from __future__ import annotations
 import pathlib
 import grpc_frame
 from grpc_frame.make_pyi import generate_client_pyi
+from grpc_frame.make_pyi_device_proxy import make_pyi_device_proxy
+
+from aandd_reader import server_grpc
 
 
 def main() -> None:
@@ -16,39 +19,53 @@ def main() -> None:
     grpc_base = pathlib.Path(grpc_frame.__file__).resolve().parent
 
     # sync
-    out = base / "aandd_reader_grpc_client.pyi"
+    out = base / "sync_client.pyi"
 
     generate_client_pyi(
         ### client
-        client_py=base / "aandd_reader_grpc_client.py",
+        client_py=base / "sync_client.py",
         client_class="AanddReaderGrpcClient",
         ### Ctrl
         ctrl_py=base / "../aandd_reader.py",
         ctrl_class="AanddReader",
         ### Grpc
         base_py=grpc_base / "grpc_client.py",
-        base_class="SyncGrpcClient",
+        base_class="GrpcClient",
         ### Output
         out_path=out,
         ctrl_async=False,
     )
 
     # async
-    out_async = base / "async_aandd_reader_grpc_client.pyi"
+    out_async = base / "async_client.pyi"
 
     generate_client_pyi(
         ### client
-        client_py=base / "async_aandd_reader_grpc_client.py",
+        client_py=base / "async_client.py",
         client_class="AsyncAanddReaderGrpcClient",
         ### Ctrl
         ctrl_py=base / "../aandd_reader.py",
         ctrl_class="AanddReader",
         ### Grpc
         base_py=grpc_base / "grpc_client.py",
-        base_class="AsyncGrpcClient",
+        base_class="GrpcClient",
         ### Output
         out_path=out_async,
         ctrl_async=True,
+    )
+
+    make_pyi_device_proxy(
+        filename=str(base / "__init__.pyi"),
+        import_lines=[
+            "from .async_client import AsyncAanddReaderGrpcClient as AsyncAanddReaderGrpcClient",
+            "from .sync_client import AanddReaderGrpcClient as AanddReaderGrpcClient",
+            "from .server import aandd_reader_server as aandd_reader_server",
+            "DEVICE_PROXY_NAME: Literal[\"AanddReaderGrpc\"]",
+        ],
+        device_class=server_grpc.DEVICE_PROXY_NAME,
+        sync_client_class_name="AanddReaderGrpcClient",
+        async_client_class_name="AsyncAanddReaderGrpcClient",
+        all_names=server_grpc.__all__,
     )
 
 

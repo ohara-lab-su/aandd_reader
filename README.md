@@ -19,69 +19,73 @@
     - Windows driver
     - https://www.ratocsystems.com/dlsoft/dlsoft_rs232c/dlsoft_232cusb/usb602f_win/
 
-## Usage (Starting the Device Server)
+## Installation
 
-```python
-from aandd_reader.config import Config
-from aandd_reader.aandd_reader import AanddReader
-from aandd_reader.server_fastapi.routers import AanddReaderRouter
-from aandd_reader.server_fastapi.spec_ctrl import aandd_reader_api_spec
-
-from ese774_frame.api_server import FastApiServer
-from x_logger.x_logger import XLogger
-
-
-if __name__ == "__main__":
-    Config.load_yaml("config_server.yaml")
-    logger = XLogger(
-        log_level="debug",
-        logger_name=Config.SERVER_LOGGER_NAME,
-        log_mode="rotate",
-        # log_mode="file",
-        log_name="c:/opt/log/aandd.log",
-    )
-    logger.info(f"log_mode = {logger.log_mode}")
-    logger.info(f"log_name = {logger.log_name}")
-    logger.info(f"PORT = {Config.PORT}")
-
-    server = FastApiServer(
-        device_cls=AanddReader,  # Device control class
-        router_cls=AanddReaderRouter,  # Router class
-        config=Config,
-        api_spec=aandd_reader_api_spec,
-        device_kwargs={"port": Config.PORT},  # Constructor arguments for the device control class
-        logger=logger,
-        logger_name=Config.SERVER_LOGGER_NAME,  # LOGGER_NAME
-        lifespan_msg_prefix="AANDD",
-    )
-    server.run(host=Config.SERVER_IP, port=Config.SERVER_PORT)
-
+```sh
+pip install aandd-reader
 ```
-## Client
+
+## DeviceProxy Factory
+
+Remote measurements can use ese774 (REST) or gRPC. Select the registration
+import and device name that match the running server.
+
+| Transport | Registration import | Device name | Default mode |
+| --- | --- | --- | --- |
+| ese774 | `import aandd_reader.server_fastapi` | `AanddReader` | Asynchronous |
+| gRPC | `import aandd_reader.server_grpc` | `AanddReaderGrpc` | Synchronous |
+
+This example measures over ese774. Place the connection YAML next to the
+script. See the [user guide][guide] for server startup and a measurement example
+with transport selection.
 
 ```python
 import asyncio
 import logging
-
-# Set the httpx logging level to WARNING or higher (suppress INFO messages).
-logging.getLogger("httpx").setLevel(logging.WARNING)
+from pathlib import Path
 
 from aandd_reader.config import Config
-from aandd_reader.server_fastapi.clients import AsyncAanddReaderClient
+# from aandd_reader.server_fastapi.clients import AsyncAanddReaderClient
+import aandd_reader.server_fastapi
+from device_proxy_factory import DeviceProxy
 from x_logger import XLogger
 
+logging.getLogger("httpx").setLevel(logging.WARNING)
+
+
 async def main():
-    Config.load_yaml("config_server.yaml")
-    
-    logger = XLogger(log_level="info", logger_name=Config.CLIENT_LOGGER_NAME)
-    client = AsyncAanddReaderClient(config=Config, logger=logger)
-    
+    config = Config(Path(__file__).resolve().with_name("config_aandd2_server4.yaml"))
+    logger = XLogger(log_level="info", logger_name=config.CLIENT_LOGGER_NAME)
+    # client = AsyncAanddReaderClient(config=Config, logger=logger)
+    client = DeviceProxy("AanddReader", config=config, logger=logger)
+
     ret = await client.meas()
     logger.info(ret)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     asyncio.run(main())
 ```
+
+The current working tree includes Factory support. Its availability in a
+published `aandd-reader` release is unverified. An installation of this code
+includes both transport frameworks and `device-proxy-factory>=0.0.2` as
+dependencies. The public index currently lists Factory releases through 0.0.1.
+[Factory release files][factory]
+
+After installing a compatible release, use the same Python as your IDE to
+update completion once.
+
+```sh
+python -m aandd_reader.install-pyi
+```
+
+This command updates the A&D balance types and preserves other device types.
+Installation and application startup do not run it automatically. Run it again
+after updating Factory or changing A&D registrations or the public API.
+
+[guide]: https://ohara-lab-su.github.io/aandd_reader/en/tutorials/intro.html
+[factory]: https://pypi.org/simple/device-proxy-factory/
 
 ## Author
 - Kengo NAKADA

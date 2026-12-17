@@ -6,12 +6,12 @@ kengo.nakada@mat.shimane-u.ac.jp, kengo.nakada@gmail.com
 """
 from __future__ import annotations
 
-import time
-import logging
 from pathlib import Path
 
 from aandd_reader import Config
-from aandd_reader.server_grpc import AanddReaderGrpcClient
+# from aandd_reader.server_grpc import AanddReaderGrpcClient
+import aandd_reader.server_grpc
+from device_proxy_factory import DeviceProxy
 from x_logger import XLogger
 
 # logging.basicConfig(level="INFO")
@@ -19,21 +19,27 @@ from x_logger import XLogger
 
 
 def main() -> None:
-    HERE = Path(__file__).parent
-    Config.load_yaml(HERE / "config_server1.yaml")
+    """gRPC サーバーから現在の計量値を同期で取得する。"""
+    config = Config(Path(__file__).resolve().with_name("config_aandd1_server1.yaml"))
 
     log_level = "info"
 
     logger = XLogger(
         log_level=log_level,
-        logger_name=Config.CLIENT_LOGGER_NAME,
+        logger_name=config.CLIENT_LOGGER_NAME,
     )
 
-    client = AanddReaderGrpcClient(
-        config=Config,
-        # server_ip="10.170.10.38",
-        # server_port=50051,  # gRPC
-        # timeout_sec=0.5,  # 入力しなければ、None がデフォでNonだと 0.5 になる
+    # client = AanddReaderGrpcClient(
+    #     config=Config,
+    #     # server_ip="10.170.10.38",
+    #     # server_port=50051,  # gRPC
+    #     # timeout_sec=0.5,  # 入力しなければ、None がデフォでNonだと 0.5 になる
+    #     logger=logger,
+    #     log_level=log_level,
+    # )
+    client = DeviceProxy(
+        "AanddReaderGrpc",
+        config=config,
         logger=logger,
         log_level=log_level,
     )
@@ -43,8 +49,6 @@ def main() -> None:
 
     ret = client.meas()
     print(ret)
-
-    client.close()
 
 
 if __name__ == "__main__":

@@ -4,10 +4,13 @@
 from __future__ import annotations
 
 import time
+from pathlib import Path
 from typing import Any
 
 from aandd_reader import Config
-from aandd_reader.server_grpc import AanddReaderGrpcClient
+# from aandd_reader.server_grpc import AanddReaderGrpcClient
+import aandd_reader.server_grpc
+from device_proxy_factory import DeviceProxy
 from x_logger import XLogger
 
 
@@ -18,7 +21,8 @@ def on_weight_event(payload: Any) -> None:
 
 
 def main() -> None:
-    Config.load_yaml("config_server1.yaml")
+    """グラム単位のしきい値で重量イベントを一件受信し、測定を停止する。"""
+    config = Config(Path(__file__).resolve().with_name("config_aandd1_server1.yaml"))
 
     log_level = "info"
 
@@ -27,8 +31,14 @@ def main() -> None:
         logger_name="aandd_reader",
     )
 
-    client = AanddReaderGrpcClient(
-        config=Config,
+    # client = AanddReaderGrpcClient(
+    #     config=Config,
+    #     logger=logger,
+    #     log_level=log_level,
+    # )
+    client = DeviceProxy(
+        "AanddReaderGrpc",
+        config=config,
         logger=logger,
         log_level=log_level,
     )

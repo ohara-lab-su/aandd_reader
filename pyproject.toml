@@ -15,6 +15,9 @@ readme = "README.md"
 requires-python = ">=3.8"
 dependencies = [
     "xlogger-py",
+    "device-proxy-factory>=0.0.2",
+    "ese774-frame>=0.6.2",
+    "grpc-frame>=0.6.3",
     #
     "pyserial",
     "nest_asyncio",
@@ -46,3 +49,6 @@ line-length = 88
 
 [tool.isort]
 profile = "black"
+
+[tool.setuptools.package-data]
+"*" = ["*.pyi", "py.typed"]

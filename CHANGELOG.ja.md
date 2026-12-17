@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## 未リリース
+
+- 共通 DeviceProxy Factory への対応を追加。ese774 の `AanddReader` と
+  gRPC の `AanddReaderGrpc` を、同じプログラムから選択できます。
+- 既存の ese774 登録名・別名を維持し、同期クライアントが YAML の
+  `FASTAPI_PORT` を使うように修正しました。
+- 計量と重量イベントの遠隔サンプルを Factory 経由に移行し、
+  `python -m aandd_reader.install-pyi` による IDE 補完更新を追加しました。
+- gRPC のクライアントモジュール名を `sync_client` と
+  `async_client` に統一しました。パッケージ入口からのクラスの import は従来どおりです。
+  更新後は `python -m aandd_reader.install-pyi` を再実行してください。
+- gRPC のサーバーモジュールを `server_grpc/server.py` に改名しました。
+  `aandd_reader.server_grpc` から起動関数を import できます。
+
 ## 2026.10.09 v0.2.14, nakada
 
 - DeviceProxy 型で使えるように改修

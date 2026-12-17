@@ -20,11 +20,11 @@ def main():
             "aandd_reader",
         ],
         async_client_module=(
-            "aandd_reader.server_fastapi.clients.async_aandd_reader_client"
+            "aandd_reader.server_fastapi.clients.async_client"
         ),
         async_client_class="AsyncAanddReaderClient",
         sync_client_module=(
-            "aandd_reader.server_fastapi.clients.sync_aandd_reader_client"
+            "aandd_reader.server_fastapi.clients.sync_client"
         ),
         sync_client_class="SyncAanddReaderClient",
         default_async_mode=True,

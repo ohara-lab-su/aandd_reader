@@ -7,12 +7,7 @@ kengo.nakada@gmail.com
 
 from __future__ import annotations
 
-import time
-from concurrent import futures
-from typing import Any, Optional
-
-import grpc
-from grpc import channel_ready_future
+from pathlib import Path
 
 from aandd_reader import Config
 from aandd_reader.server_grpc import aandd_reader_server
@@ -24,11 +19,11 @@ from x_logger.x_logger import XLogger
 # main
 # ------------------------------------------------------------
 if __name__ == "__main__":
-    Config.load_yaml("config_server1.yaml")
+    config = Config(Path(__file__).resolve().with_name("config_aandd1_server1.yaml"))
 
-    # DEVICE_PORT = Config.DEVICE_PORT
-    GRPC_HOST = Config.SERVER_IP
-    GRPC_PORT = Config.GRPC_PORT
+    # DEVICE_PORT = config.DEVICE_PORT
+    GRPC_HOST = config.SERVER_IP
+    GRPC_PORT = config.GRPC_PORT
     DEVICE_PORT = "COM4"
     # GRPC_HOST = "10.170.10.38"
     # GRPC_PORT = 50051

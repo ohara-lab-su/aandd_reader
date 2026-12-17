@@ -30,9 +30,9 @@ from aandd_reader.server_fastapi.spec_ctrl import aandd_reader_api_spec
 CLIENT_DIR = "clients"
 ROUTER_DIR = "routers"
 
-ASYNC_CLIENT_PYI = "async_aandd_reader_client.pyi"
-SYNC_CLIENT_PYI = "sync_aandd_reader_client.pyi"
-ROUTER_PYI = "aandd_reader_router.pyi"
+ASYNC_CLIENT_PYI = "async_client.pyi"
+SYNC_CLIENT_PYI = "sync_client.pyi"
+ROUTER_PYI = "router.pyi"
 INIT_PY = "__init__.py"
 INIT_PYI = "__init__.pyi"
 
@@ -213,13 +213,13 @@ aandd_reader FastAPI client / router / DeviceProxy registration.
 このモジュールは FastAPI/DeviceProxy 層の公開インターフェースである。
 ローカル制御クラス AanddReader には依存しない。
 """
-from aandd_reader.server_fastapi.clients.async_aandd_reader_client import (
+from aandd_reader.server_fastapi.clients.async_client import (
     AsyncAanddReaderClient,
 )
-from aandd_reader.server_fastapi.clients.sync_aandd_reader_client import (
+from aandd_reader.server_fastapi.clients.sync_client import (
     SyncAanddReaderClient,
 )
-from aandd_reader.server_fastapi.routers.aandd_reader_router import AanddReaderRouter
+from aandd_reader.server_fastapi.routers.router import AanddReaderRouter
 from aandd_reader.server_fastapi.spec_ctrl import aandd_reader_api_spec
 
 from ese774_frame.clients import register_device_proxy
@@ -265,13 +265,13 @@ def _write_device_proxy_init_pyi(filename):
     """
     text = '''from typing import Any, List
 
-from aandd_reader.server_fastapi.clients.async_aandd_reader_client import (
+from aandd_reader.server_fastapi.clients.async_client import (
     AsyncAanddReaderClient,
 )
-from aandd_reader.server_fastapi.clients.sync_aandd_reader_client import (
+from aandd_reader.server_fastapi.clients.sync_client import (
     SyncAanddReaderClient,
 )
-from aandd_reader.server_fastapi.routers.aandd_reader_router import AanddReaderRouter
+from aandd_reader.server_fastapi.routers.router import AanddReaderRouter
 
 DEVICE_PROXY_NAME: str
 DEVICE_PROXY_ALIASES: List[str]

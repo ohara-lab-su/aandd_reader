@@ -92,7 +92,7 @@ def _patch_pyi_inheritance_and_extras(
 # with chdir("clients"):
 #     # Async client
 #     make_pyi_device_client(
-#         filename="async_aandd_reader_client.pyi",
+#         filename="async_client.pyi",
 #         api_spec=aandd_reader_api_spec,
 #         class_name="AsyncAanddReaderClient",
 #         async_mode=True,
@@ -100,7 +100,7 @@ def _patch_pyi_inheritance_and_extras(
 #
 #     # Sync client
 #     make_pyi_device_client(
-#         filename="sync_aandd_reader_client.pyi",
+#         filename="sync_client.pyi",
 #         api_spec=aandd_reader_api_spec,
 #         class_name="SyncAanddReaderClient",
 #         async_mode=False,
@@ -113,14 +113,14 @@ def main() -> None:
     with chdir("clients"):
         # Async client
         make_pyi_device_client(
-            filename="async_aandd_reader_client.pyi",
+            filename="async_client.pyi",
             api_spec=aandd_reader_api_spec,
             class_name="AsyncAanddReaderClient",
             async_mode=True,
         )
 
         _patch_pyi_inheritance_and_extras(
-            filename="async_aandd_reader_client.pyi",
+            filename="async_client.pyi",
             base_import_line="from ese774_frame.clients.async_device_client import AsyncDeviceClient",
             class_name="AsyncAanddReaderClient",
             base_class_name="AsyncDeviceClient",
@@ -135,7 +135,7 @@ def main() -> None:
 
         # Sync client
         make_pyi_device_client(
-            filename="sync_aandd_reader_client.pyi",
+            filename="sync_client.pyi",
             api_spec=aandd_reader_api_spec,
             class_name="SyncAanddReaderClient",
             async_mode=False,
@@ -144,7 +144,7 @@ def main() -> None:
         # 生成後の pyi を現実のクラス構造に合わせて補正する
         # つまり API spec に載っていない時前メソッドを pyi についか
         _patch_pyi_inheritance_and_extras(
-            filename="sync_aandd_reader_client.pyi",
+            filename="sync_client.pyi",
             base_import_line="from ese774_frame.clients.sync_device_client import SyncDeviceClient",
             class_name="SyncAanddReaderClient",
             base_class_name="SyncDeviceClient",
@@ -154,7 +154,7 @@ def main() -> None:
     with chdir("routers"):
         # router Device
         make_pyi_device_router(
-            filename="aandd_reader_router.pyi",
+            filename="router.pyi",
             api_spec=aandd_reader_api_spec,
             class_name="AanddReaderRouter",
         )

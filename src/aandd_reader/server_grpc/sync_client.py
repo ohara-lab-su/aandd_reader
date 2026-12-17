@@ -1,14 +1,11 @@
-# aandd_reader_grpc_client.py
 from __future__ import annotations
 
 from typing import Any, Optional
 
-import grpc_frame.events_pb2 as events_pb2
-import grpc_frame.grpc_client as grpc_client_module
-from grpc_frame.grpc_client import GrpcClient
+from grpc_frame.grpc_client import SyncGrpcClient
 
 
-class AanddReaderGrpcClient(GrpcClient):
+class AanddReaderGrpcClient(SyncGrpcClient):
     def __init__(
         self,
         config: Optional[Any] = None,
@@ -22,14 +19,12 @@ class AanddReaderGrpcClient(GrpcClient):
 
         Args:
             config (Any):
-            server_ip (str): gRPC ではなくて、Device Ctrl 側に食わせる
-            server_port (int): gRPC ではなくて、Device Ctrl 側に食わせる
-            timeout_sec (float): Device Ctrl 側 (None だとデフォの 0.5)
+            server_ip (str): gRPC サーバーの接続先。
+            server_port (int): gRPC サーバーの待受ポート。
+            timeout_sec (float): RPC 応答待ちの秒数。
             logger (Any):
             log_level (str):
         """
-        # grpc_client_module.events_pb2 = events_pb2
-
         if config is not None:
             server_ip = config.SERVER_IP
             server_port = config.GRPC_PORT
@@ -108,21 +103,3 @@ class AanddReaderGrpcClient(GrpcClient):
         for event in self.subscribe(topic=topic, once=True):
             return event
 
-
-class SyncAanddReaderGrpcClient(AanddReaderGrpcClient):
-    def __init__(
-        self,
-        config: Optional[Any] = None,
-        server_ip: Optional[str] = None,
-        server_port: Optional[int] = None,
-        timeout_sec: Optional[float] = None,
-        logger: Optional[Any] = None,
-        log_level: Optional[str] = None,
-    ) -> None:
-        super().__init__(
-            server_ip=server_ip,
-            server_port=server_port,
-            timeout_sec=timeout_sec,
-            logger=logger,
-            log_level=log_level,
-        )
