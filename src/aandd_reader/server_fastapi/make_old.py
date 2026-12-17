@@ -14,6 +14,7 @@ pyi に書いていない事実（継承・自前メソッド）は「存在し�
 生成後の pyi を現実のクラス構造に合わせて補正する必要がある
 つまり API spec に載っていない時前メソッドを pyi についか
 """
+from typing import List
 import os
 from contextlib import contextmanager
 
@@ -45,12 +46,12 @@ def _patch_pyi_inheritance_and_extras(
     base_import_line: str,
     class_name: str,
     base_class_name: str,
-    extra_method_lines: list[str],
+    extra_method_lines: List[str],
 ) -> None:
     with open(filename, "r", encoding="utf-8") as f:
         lines = f.read().splitlines()
 
-    out: list[str] = []
+    out: List[str] = []
 
     # 1) base import を入れる（重複は避ける）
     already_has_base_import = False

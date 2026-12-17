@@ -2,6 +2,7 @@
 基本トライ　ACK なしにする(出荷時)
 """
 
+from typing import Optional
 import serial
 import time
 import sys
@@ -18,8 +19,8 @@ class AanddReader:
     def __init__(
         self,
         port: str,
-        baud_rate: int | None = None,
-        timeout: float | None = None,
+        baud_rate: Optional[int] = None,
+        timeout: Optional[float] = None,
         logger: XLogger = None,
     ):
         self._logger = logger

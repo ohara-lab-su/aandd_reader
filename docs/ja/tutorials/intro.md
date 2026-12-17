@@ -9,7 +9,7 @@ A&D 電子天秤の計量は、シリアル直結、ese774（REST）、gRPC で�
 ## セットアップ
 
 基本の導入は `pip install aandd-reader` です。
-`aandd-reader` v0.3.0 は補完更新用の `install-pyi.py` を同梱し、
+`aandd-reader` v0.2.18 は補完更新用の `install-pyi.py` を同梱し、
 `device-proxy-factory>=0.0.2`、`ese774-frame>=0.6.2`、
 `grpc-frame>=0.6.3` を依存関係として導入します。
 
@@ -95,7 +95,7 @@ IDE で、`DeviceProxy("AanddReader")` が `AsyncAanddReaderClient`、
 `python -m pip show aandd-reader device-proxy-factory` により確認してください。
 機器操作は [API リファレンス](../api/modules.rst) を参照してください。
 
-## v0.3.0 への移行
+## v0.2.18 への移行
 
 以下の旧モジュールを直接 import している場合は、表の公開入口に切り替えます。
 すでに公開入口から同じクラスや関数を import している場合は変更不要です。
@@ -109,7 +109,8 @@ IDE で、`DeviceProxy("AanddReader")` が `AsyncAanddReaderClient`、
 | `sync_aandd_reader_client` | `aandd_reader.server_fastapi` | `SyncAanddReaderClient` |
 | `aandd_reader_router` | `aandd_reader.server_fastapi` | `AanddReaderRouter` |
 
-旧 `SyncAanddReaderGrpcClient` は削除されました。同期版の直接生成には
+旧 `SyncAanddReaderGrpcClient` は `config` を受け取っても接続先に反映していませんでした。
+このクラスは削除されました。同期版の直接生成には
 `AanddReaderGrpcClient` を使います。`config` を渡すと `SERVER_IP` と
 `GRPC_PORT` が優先されるため、接続先を直接指定するときは `config` を省略します。
 

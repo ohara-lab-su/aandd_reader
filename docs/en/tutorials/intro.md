@@ -10,7 +10,7 @@ the balance.
 ## Setup
 
 Install the package with `pip install aandd-reader`.
-`aandd-reader` v0.3.0 includes `install-pyi.py` for IDE completion and installs
+`aandd-reader` v0.2.18 includes `install-pyi.py` for IDE completion and installs
 `device-proxy-factory>=0.0.2`, `ese774-frame>=0.6.2`, and `grpc-frame>=0.6.3`
 as dependencies.
 
@@ -100,7 +100,7 @@ missing, use `python -m pip show aandd-reader device-proxy-factory` with the
 IDE's interpreter to check the installed versions. See the
 [API reference](../api/modules.rst) for device operations.
 
-## Upgrading to v0.3.0
+## Upgrading to v0.2.18
 
 Replace direct imports from the old modules with the public imports below.
 Programs already importing these names from the public packages need no changes.
@@ -114,8 +114,9 @@ Programs already importing these names from the public packages need no changes.
 | `sync_aandd_reader_client` | `aandd_reader.server_fastapi` | `SyncAanddReaderClient` |
 | `aandd_reader_router` | `aandd_reader.server_fastapi` | `AanddReaderRouter` |
 
-Use `AanddReaderGrpcClient` for direct synchronous calls in place of the
-removed `SyncAanddReaderGrpcClient`. Passing `config` gives its `SERVER_IP` and
+The removed `SyncAanddReaderGrpcClient` ignored `config` when selecting the
+endpoint. Use `AanddReaderGrpcClient` for direct synchronous calls.
+Passing `config` gives its `SERVER_IP` and
 `GRPC_PORT` priority. Omit `config` to specify the address and port directly.
 
 ## Weight event subscriptions

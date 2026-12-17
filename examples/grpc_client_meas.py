@@ -4,7 +4,6 @@ Kengo NAKADA:
 https://github.com/shimane-dev, https://github.com/kengo-nakada
 kengo.nakada@mat.shimane-u.ac.jp, kengo.nakada@gmail.com
 """
-from __future__ import annotations
 
 from pathlib import Path
 

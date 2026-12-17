@@ -7,7 +7,15 @@
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Documentation-222222?logo=githubpages&logoColor=white)](https://ohara-lab-su.github.io/aandd_reader/ja/)
 [![Ohara Lab](https://img.shields.io/badge/Ohara%20Lab-Home-4B5563?logo=homeassistant&logoColor=white)](https://ohara-lab-su.github.io/)
 
-## v0.3.0
+## v0.2.18
+
+### gRPC クライアントの修正
+
+- 同期版は `SyncGrpcClient` を継承し、非同期版は `AsyncGrpcClient` に
+  メソッドの非同期化を任せるようにしました。天秤本体の計量処理は変わりません。
+- 旧 `SyncAanddReaderGrpcClient` は受け取った `config` を親クラスに渡していませんでした。
+  移行先の `AanddReaderGrpcClient` は `config` の `SERVER_IP` と `GRPC_PORT` を
+  優先します。接続先を直接指定するときは `config` を省略してください。
 
 ### 遠隔計量と型補完
 
@@ -30,6 +38,23 @@
   サンプル YAML では `server_ip=config.SERVER_IP` と
   `server_port=config.FASTAPI_PORT` を渡し、`config=` は省略してください。
   [利用ガイド](https://ohara-lab-su.github.io/aandd_reader/ja/tutorials/intro.html)に移行例があります。
+
+### 配布とドキュメント
+
+- `device-proxy-factory>=0.0.2`、`ese774-frame>=0.6.2`、`grpc-frame>=0.6.3` を
+  必須依存に追加しました。Python の指定は引き続き 3.8 以上です。
+- `py.typed` と `.pyi` を配布対象に含め、gRPC の同期・非同期クライアントで
+  接続状態の確認やイベント購読などの型情報を補いました。
+- サーバーとクライアントの例では、スクリプトと同じ場所の YAML から
+  `Config` インスタンスを作成します。日英の利用ガイドと API リファレンスを
+  GitHub Pages のビルド時に生成するようにしました。
+- 旧 ese774 生成スクリプトとシリアル通信の試行例で、Python 3.8 でも評価できる
+  `typing.List` と `typing.Optional` に型注釈を変更しました。
+
+## v0.2.17
+
+- タグは v0.2.16 と同じコミットを指し、差分はありません。
+  `pyproject.toml` の版も `0.2.16` です。
 
 ## v0.2.16
 

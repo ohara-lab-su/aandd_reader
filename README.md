@@ -8,7 +8,7 @@
 [![Ohara Lab](https://img.shields.io/badge/Ohara%20Lab-Home-4B5563?logo=homeassistant&logoColor=white)](https://ohara-lab-su.github.io/index.en.html)
 
 Control an A&D FX-200i balance from Python over a serial connection or use
-the shared DeviceProxy Factory in v0.3.0 for remote measurements. If you import
+the shared DeviceProxy Factory in v0.2.18 for remote measurements. If you import
 individual modules directly, see the [changelog](CHANGELOG.md).
 
 ## Information
@@ -60,7 +60,7 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 async def main():
     config = Config(Path(__file__).resolve().with_name("config_aandd2_server4.yaml"))
     logger = XLogger(log_level="info", logger_name=config.CLIENT_LOGGER_NAME)
-    # client = AsyncAanddReaderClient(config=Config, logger=logger)
+    # client = AsyncAanddReaderClient(config=config, logger=logger)
     client = DeviceProxy("AanddReader", config=config, logger=logger)
 
     ret = await client.meas()
@@ -71,7 +71,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-`aandd-reader` v0.3.0 includes `install-pyi.py` for IDE completion and installs
+`aandd-reader` v0.2.18 includes `install-pyi.py` for IDE completion and installs
 `device-proxy-factory>=0.0.2`, `ese774-frame>=0.6.2`, and `grpc-frame>=0.6.3`
 as dependencies.
 

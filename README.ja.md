@@ -8,7 +8,7 @@
 [![Ohara Lab](https://img.shields.io/badge/Ohara%20Lab-Home-4B5563?logo=homeassistant&logoColor=white)](https://ohara-lab-su.github.io/)
 
 A&D FX-200i 電子天秤を Python から操作できます。シリアル直結のほか、
-v0.3.0 では共通の DeviceProxy Factory で遠隔計量の通信方式を選べます。
+v0.2.18 では共通の DeviceProxy Factory で遠隔計量の通信方式を選べます。
 旧モジュールを直接 import している場合は[変更履歴](CHANGELOG.ja.md)をご覧ください。
 
 ## info
@@ -59,7 +59,7 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 async def main():
     config = Config(Path(__file__).resolve().with_name("config_aandd2_server4.yaml"))
     logger = XLogger(log_level="info", logger_name=config.CLIENT_LOGGER_NAME)
-    # client = AsyncAanddReaderClient(config=Config, logger=logger)
+    # client = AsyncAanddReaderClient(config=config, logger=logger)
     client = DeviceProxy("AanddReader", config=config, logger=logger)
 
     ret = await client.meas()
@@ -70,7 +70,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-`aandd-reader` v0.3.0 は補完更新用の `install-pyi.py` を同梱し、
+`aandd-reader` v0.2.18 は補完更新用の `install-pyi.py` を同梱し、
 `device-proxy-factory>=0.0.2`、`ese774-frame>=0.6.2`、
 `grpc-frame>=0.6.3` を依存関係として導入します。
 
