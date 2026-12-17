@@ -65,15 +65,26 @@ logger.info(client.meas())
 
 ### IDE の補完
 
-対応版の導入後、IDE と同じ Python で一度実行します。
+IDE と同じ Python で、次の**どちらか一方**を一度実行します。
+
+**インストールしたパッケージを使う場合**は、`aandd_reader` を import できる
+場所（リポジトリのルートなど）で実行します。
 
 ```sh
 python -m aandd_reader.install-pyi
 ```
 
-このコマンドは A&D の登録名と別名の型を更新し、他の機器の型を保持します。
-パッケージ導入時やクライアント起動時には自動実行されません。
-Factory を更新した場合や、A&D の登録・公開 API が変わった場合に再実行します。
+**手元のソースを使う場合**は、リポジトリの `src/aandd_reader/` に移動し、
+そこにあるスクリプトを直接実行します。
+
+```sh
+python ./install-pyi.py
+```
+
+どちらの方法でも、A&D 電子天秤の登録名と別名に対応する型を更新し、
+他の機器の型は保持します。pip による導入時やプログラムの起動時には
+自動実行されません。Factory を更新した場合や A&D の登録・公開 API が
+変わった場合に再実行します。
 
 IDE で、`DeviceProxy("AanddReader")` が `AsyncAanddReaderClient`、
 `async_mode=False` を指定すると `SyncAanddReaderClient` になることを確認できます。

@@ -69,17 +69,27 @@ logger.info(client.meas())
 
 ### IDE completion
 
-After installing a compatible release, run this once with the same Python
-interpreter as your IDE.
+Using the same Python interpreter as your IDE, run **one** of the following
+commands once.
+
+**For the installed package**, run the module from a directory where Python
+can import `aandd_reader`, such as the repository root.
 
 ```sh
 python -m aandd_reader.install-pyi
 ```
 
-The command updates the types for A&D registration names and aliases and
-preserves other device types. Installation and client startup do not run it
-automatically. Run it again after updating Factory or after changes to A&D
-registrations or the public API.
+**For a local source checkout**, change to `src/aandd_reader/` in the
+repository and run the script directly.
+
+```sh
+python ./install-pyi.py
+```
+
+Both methods update the types for A&D balance registration names and aliases
+and preserve other device types. Neither pip nor application startup runs the
+update automatically. Run it again after updating Factory or changing the
+A&D registrations or public API.
 
 The IDE should infer `AsyncAanddReaderClient` from
 `DeviceProxy("AanddReader")` and `SyncAanddReaderClient` when

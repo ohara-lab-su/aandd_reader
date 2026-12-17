@@ -75,16 +75,29 @@ if __name__ == "__main__":
 `device-proxy-factory>=0.0.2`, `ese774-frame>=0.6.2`, and `grpc-frame>=0.6.3`
 as dependencies.
 
-After installing a compatible release, use the same Python as your IDE to
-update completion once.
+### IDE completion
+
+Using the same Python interpreter as your IDE, run **one** of the following
+commands once.
+
+**For the installed package**, run the module from a directory where Python
+can import `aandd_reader`, such as the repository root.
 
 ```sh
 python -m aandd_reader.install-pyi
 ```
 
-This command updates the A&D balance types and preserves other device types.
-Installation and application startup do not run it automatically. Run it again
-after updating Factory or changing A&D registrations or the public API.
+**For a local source checkout**, change to `src/aandd_reader/` in the
+repository and run the script directly.
+
+```sh
+python ./install-pyi.py
+```
+
+Both methods update the types for A&D balance registration names and aliases
+and preserve other device types. Neither pip nor application startup runs the
+update automatically. Run it again after updating Factory or changing the
+A&D registrations or public API.
 
 [guide]: https://ohara-lab-su.github.io/aandd_reader/en/tutorials/intro.html
 
