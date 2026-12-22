@@ -16,5 +16,8 @@
 # from aandd_reader.server_grpc.sync_client import AanddReaderGrpcClient
 
 # Ctrl
+# modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp)
+from .version import __version__ as __version__
+
 from aandd_reader.aandd_reader import AanddReader
 from aandd_reader.config import Config
