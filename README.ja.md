@@ -101,3 +101,4 @@ python ./install-pyi.py
 
 ## 作者
 - Kengo NAKADA
+- Koji OHARA (ohara@mat.shimane-u.ac.jp)
