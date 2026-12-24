@@ -103,3 +103,4 @@ A&D registrations or public API.
 
 ## Author
 - Kengo NAKADA
+- Koji OHARA (ohara@mat.shimane-u.ac.jp)
