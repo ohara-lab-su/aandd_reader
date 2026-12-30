@@ -73,8 +73,9 @@ def _ensure_import(lines, import_line):
     import_line を class 定義より前に一度だけ挿入する。
     生成器の import 順序に強く依存しないよう、最初の class の直前を挿入位置にする。
     """
-    if any(line.strip() == import_line.strip() for line in lines):
-        return lines
+    for line in lines:
+        if line.strip() == import_line.strip():
+            return lines
 
     out = []
     inserted = False
@@ -151,7 +152,9 @@ def _ensure_class_members(lines, class_name, member_lines):
 
     start, end = _find_class_block(lines, class_name)
     class_lines = lines[start:end]
-    existing_keys = set(_member_signature_key(line) for line in class_lines)
+    existing_keys = set()
+    for line in class_lines:
+        existing_keys.add(_member_signature_key(line))
 
     missing = []
     for member in member_lines:

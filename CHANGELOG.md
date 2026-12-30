@@ -7,6 +7,13 @@
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Documentation-222222?logo=githubpages&logoColor=white)](https://ohara-lab-su.github.io/aandd_reader/en/)
 [![Ohara Lab](https://img.shields.io/badge/Ohara%20Lab-Home-4B5563?logo=homeassistant&logoColor=white)](https://ohara-lab-su.github.io/index.en.html)
 
+## v0.2.21 (2026-12-31)
+
+- Use explicit branching for the initial stream wait and explicit loops
+  when generating FastAPI type information. The wait values and output
+  from processing the existing type stubs matched v0.2.20.
+  <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
+
 ## v0.2.20 (2026-12-22)
 
 - Use the Python selected by `python` when running Python files directly.
