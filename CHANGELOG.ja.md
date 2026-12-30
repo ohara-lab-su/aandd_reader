@@ -7,6 +7,12 @@
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Documentation-222222?logo=githubpages&logoColor=white)](https://ohara-lab-su.github.io/aandd_reader/ja/)
 [![Ohara Lab](https://img.shields.io/badge/Ohara%20Lab-Home-4B5563?logo=homeassistant&logoColor=white)](https://ohara-lab-su.github.io/)
 
+## v0.2.22 (2026-12-31)
+
+- v0.2.21 の変更を取り消し、ストリームの初回値を待つ時間の選択と FastAPI の
+  型情報生成で使う探索を v0.2.20 の実装に戻しました。
+  <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
+
 ## v0.2.21 (2026-12-31)
 
 - ストリームの初回値を待つ時間の選択と、FastAPI の型情報生成で使う探索を
