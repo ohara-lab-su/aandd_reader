@@ -9,7 +9,9 @@
 
 ## v0.2.22 (2026-12-31)
 
-- Reverted the v0.2.21 changes to the initial stream timeout and the search
+- Because numerous critical bugs were found in the changes made over the preceding
+  24 hours, this release reverts
+  the v0.2.21 changes to the initial stream timeout and the search
   used to generate FastAPI type information. Both use the v0.2.20
   implementation again.
   <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
