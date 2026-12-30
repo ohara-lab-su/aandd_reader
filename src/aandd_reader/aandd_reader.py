@@ -253,10 +253,7 @@ class AanddReader:
         thread_obj = self._stream_thread
         if thread_obj is not None and thread_obj.is_alive():
             # 初回値がまだなら短時間だけ待つ
-            if self._timeout is not None:
-                wait_sec = self._timeout
-            else:
-                wait_sec = 0.5
+            wait_sec = self._timeout if self._timeout is not None else 0.5
             t0 = time.time()
             while self._weight is None and (time.time() - t0) < wait_sec:
                 time.sleep(0.01)
