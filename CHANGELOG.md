@@ -14,6 +14,9 @@
   the v0.2.21 changes to the initial stream timeout and the search
   used to generate FastAPI type information. Both use the v0.2.20
   implementation again.
+  The only differences between `main` just before the [v0.2.21](https://github.com/ohara-lab-su/aandd_reader/pull/47)
+  update and the [v0.2.22 rollback](https://github.com/ohara-lab-su/aandd_reader/pull/48) are the version
+  in `pyproject.toml` and the changelogs. The v0.2.21 tag remains in place.
   <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
 
 ## v0.2.21 (2026-12-31)
