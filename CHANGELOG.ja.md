@@ -12,6 +12,9 @@
 - 直前の24時間に行った一連の修正に致命的な不具合が多数見つかったため、
   v0.2.21 の変更を取り消し、ストリームの初回値を待つ時間の選択と FastAPI の
   型情報生成で使う探索を v0.2.20 の実装に戻しました。
+  [v0.2.21 の変更](https://github.com/ohara-lab-su/aandd_reader/pull/47)を取り込む直前の `main` と、
+  [復元版 v0.2.22](https://github.com/ohara-lab-su/aandd_reader/pull/48) の差は、
+  `pyproject.toml` の版番号と変更履歴だけです。v0.2.21 のタグも残しました。
   <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
 
 ## v0.2.21 (2026-12-31)
